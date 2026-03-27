@@ -1,0 +1,129 @@
+---
+import { getCollection } from "astro:content";
+import Main from "@/layouts/Main.astro";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Card from "@/components/Card.astro";
+import { LITERARY_QUOTES } from "@/constants/literaryQuotes";
+import getPostsByGroupCondition from "@/utils/getPostsByGroupCondition";
+import postFilter from "@/utils/postFilter";
+import { SITE } from "@/config";
+
+if (!SITE.showArchives) {
+  return Astro.redirect("/404");
+}
+
+const posts = (await getCollection("blog")).filter(postFilter);
+
+const months = [
+  "一月",
+  "二月",
+  "三月",
+  "四月",
+  "五月",
+  "六月",
+  "七月",
+  "八月",
+  "九月",
+  "十月",
+  "十一月",
+  "十二月",
+];
+---
+
+<Layout title={`归档 | ${SITE.title}`}>
+  <Header />
+  <Main
+    pageTitle="归档"
+    pageDesc="按时间回看那些被认真写下来的段落，像翻一本逐渐增厚的旧册页。"
+    pageQuote={LITERARY_QUOTES.coetzee.quote}
+    pageQuoteAuthor={LITERARY_QUOTES.coetzee.author}
+    pageQuoteSource={LITERARY_QUOTES.coetzee.source}
+  >
+    {
+      Object.entries(
+        getPostsByGroupCondition(posts, post =>
+          post.data.pubDatetime.getFullYear()
+        )
+      )
+        .sort(([yearA], [yearB]) => Number(yearB) - Number(yearA))
+        .map(([year, yearGroup]) => (
+          <div class="archive-year">
+            <span class="archive-year__label">{year}</span>
+            <sup class="archive-year__count">{yearGroup.length}</sup>
+            {Object.entries(
+              getPostsByGroupCondition(
+                yearGroup,
+                post => post.data.pubDatetime.getMonth() + 1
+              )
+            )
+              .sort(([monthA], [monthB]) => Number(monthB) - Number(monthA))
+              .map(([month, monthGroup]) => (
+                <div class="archive-month">
+                  <div class="archive-month__title">
+                    <span>{months[Number(month) - 1]}</span>
+                    <sup>{monthGroup.length}</sup>
+                  </div>
+                  <ul>
+                    {monthGroup
+                      .sort(
+                        (a, b) =>
+                          Math.floor(
+                            new Date(b.data.pubDatetime).getTime() / 1000
+                          ) -
+                          Math.floor(
+                            new Date(a.data.pubDatetime).getTime() / 1000
+                          )
+                      )
+                      .map(data => (
+                        <Card {...data} />
+                      ))}
+                  </ul>
+                </div>
+              ))}
+          </div>
+        ))
+    }
+  </Main>
+  <Footer />
+</Layout>
+
+<style>
+  .archive-year + .archive-year {
+    margin-top: 2.5rem;
+  }
+
+  .archive-year__label {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    color: var(--color-accent);
+  }
+
+  .archive-year__count,
+  .archive-month__title sup {
+    color: color-mix(in srgb, var(--color-foreground) 58%, transparent);
+  }
+
+  .archive-month {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .archive-month__title {
+    min-width: 8rem;
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    color: color-mix(in srgb, var(--color-foreground) 86%, transparent);
+  }
+
+  @media (min-width: 640px) {
+    .archive-month {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+  }
+</style>

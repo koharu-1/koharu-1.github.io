@@ -1,0 +1,97 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { slugifyStr } from "@/utils/slugify";
+import { getPath } from "@/utils/getPath";
+import Datetime from "./Datetime.astro";
+
+type Props = {
+  variant?: "h2" | "h3";
+} & CollectionEntry<"blog">;
+
+const { variant: Heading = "h2", id, data, filePath } = Astro.props;
+const { title, description, ...props } = data;
+---
+
+<li class="card-entry">
+  <article class="card-entry__panel">
+    <div class="card-entry__meta">
+      <Datetime {...props} />
+    </div>
+
+    <a href={getPath(id, filePath)} class="card-entry__title-link">
+      <Heading
+        class="card-entry__title"
+        style={{ viewTransitionName: slugifyStr(title.replaceAll(".", "-")) }}
+      >
+        {title}
+      </Heading>
+    </a>
+
+    <p class="card-entry__desc">{description}</p>
+  </article>
+</li>
+
+<style>
+  .card-entry {
+    margin: 1rem 0;
+  }
+
+  .card-entry__panel {
+    padding: 1.2rem 1.25rem;
+    border: 2px solid color-mix(in srgb, var(--border) 88%, var(--accent) 12%);
+    border-radius: 1.15rem;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--panel) 94%, white 6%),
+      color-mix(in srgb, var(--muted) 92%, black 8%)
+    );
+    box-shadow:
+      0 10px 28px color-mix(in srgb, var(--accent) 10%, transparent),
+      6px 6px 0 color-mix(in srgb, var(--border) 84%, transparent);
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease,
+      border-color 0.25s ease;
+  }
+
+  .card-entry__panel:hover {
+    transform: translate(-4px, -4px);
+    border-color: var(--border);
+    box-shadow:
+      0 16px 32px color-mix(in srgb, var(--accent) 14%, transparent),
+      10px 10px 0 color-mix(in srgb, var(--border) 90%, transparent);
+  }
+
+  .card-entry__meta {
+    margin-bottom: 0.75rem;
+  }
+
+  .card-entry__title-link {
+    text-decoration: none;
+  }
+
+  .card-entry__title {
+    font-family: var(--font-title);
+    font-size: clamp(1.45rem, 1.25rem + 0.55vw, 1.9rem);
+    line-height: 1.18;
+    color: var(--accent);
+    transition: color 0.22s ease;
+  }
+
+  .card-entry__title-link:hover .card-entry__title {
+    color: color-mix(in srgb, var(--accent) 88%, black 12%);
+  }
+
+  .card-entry__desc {
+    margin-top: 0.7rem;
+    color: color-mix(in srgb, var(--foreground) 84%, transparent);
+  }
+
+  :global(html[data-theme="dark"]) .card-entry__panel {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--panel) 92%, white 8%),
+      color-mix(in srgb, var(--muted) 94%, black 6%)
+    );
+  }
+</style>

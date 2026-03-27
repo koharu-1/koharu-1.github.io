@@ -1,0 +1,154 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import PlannerCalendar from "@/components/PlannerCalendar";
+import LiteraryQuote from "@/components/LiteraryQuote.astro";
+import type { CalEvent } from "@/components/PlannerCalendar";
+import { LITERARY_QUOTES } from "@/constants/literaryQuotes";
+import { getPath } from "@/utils/getPath";
+import { normalizeContentDate } from "@/utils/contentDate";
+import postFilter from "@/utils/postFilter";
+import { SITE } from "@/config";
+
+const blogPosts = (await getCollection("blog")).filter(postFilter);
+const journals = await getCollection("journal", ({ data }) => !data.draft);
+const libraryItems = await getCollection("library", ({ data }) => !data.draft);
+
+function makeExcerpt(body: string | undefined, fallback: string) {
+  const cleaned = (body ?? "")
+    .replace(/^---[\s\S]*?---/, "")
+    .replace(/[#>*`_\-\[\]]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return cleaned.slice(0, 72) || fallback;
+}
+
+const blogEvents: CalEvent[] = blogPosts.map(post => ({
+  id: `blog-${post.id}`,
+  title: post.data.title,
+  start: normalizeContentDate(post.data.pubDatetime),
+  end: normalizeContentDate(post.data.pubDatetime),
+  type: "blog",
+  url: getPath(post.id, post.filePath),
+  excerpt: post.data.description,
+  meta: "公开笔记",
+}));
+
+const journalEvents: CalEvent[] = journals.map(entry => ({
+  id: `journal-${entry.id}`,
+  title: entry.data.mood ? `手帐 ${entry.data.mood}` : "手帐片段",
+  start: normalizeContentDate(entry.data.pubDatetime),
+  end: normalizeContentDate(entry.data.pubDatetime),
+  type: "journal",
+  url: "/journal",
+  excerpt: makeExcerpt(entry.body, "记录下当日的想法与感受。"),
+  meta: "日常记录",
+  mood: entry.data.mood,
+}));
+
+const libraryEvents: CalEvent[] = libraryItems.map(item => ({
+  id: `library-${item.id}`,
+  title: item.data.title,
+  start: normalizeContentDate(item.data.pubDatetime),
+  end: normalizeContentDate(item.data.pubDatetime),
+  type: "library",
+  url: "/library",
+  excerpt: item.data.shortReview,
+  meta: item.data.category,
+}));
+
+const contentEvents = [...blogEvents, ...journalEvents, ...libraryEvents].sort(
+  (a, b) => a.start.getTime() - b.start.getTime()
+);
+---
+
+<Layout title={`日历 | ${SITE.title}`}>
+  <Header />
+  <Breadcrumb />
+  <main id="main-content" class="calendar-page app-layout">
+    <section class="calendar-hero">
+      <div>
+        <p class="calendar-hero__eyebrow">Calendar / 时间轴</p>
+        <LiteraryQuote
+          quote={LITERARY_QUOTES.coetzee.quote}
+          author={LITERARY_QUOTES.coetzee.author}
+          source={LITERARY_QUOTES.coetzee.source}
+        />
+        <h1>把笔记、手帐与书影音，重新放回同一条时间线上看。</h1>
+      </div>
+      <p class="calendar-hero__lead">
+        我想把零散的记录重新排成一种可回望的秩序，让不同月份留下的东西彼此照亮。
+      </p>
+    </section>
+
+    <PlannerCalendar client:load events={contentEvents} />
+  </main>
+  <Footer />
+</Layout>
+
+<style is:global>
+  @import "react-big-calendar/lib/css/react-big-calendar.css";
+  @import "../styles/calendar.css";
+</style>
+
+<style>
+  .calendar-page {
+    display: grid;
+    gap: 1.6rem;
+    padding-bottom: 3rem;
+  }
+
+  .calendar-hero {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1.35rem 1.4rem;
+    border: 1px solid
+      color-mix(in srgb, var(--color-accent) 10%, var(--color-border));
+    border-radius: 1.75rem;
+    background:
+      radial-gradient(
+        circle at top right,
+        color-mix(in srgb, var(--color-foreground) 8%, transparent),
+        transparent 32%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, white 72%, transparent),
+        color-mix(in srgb, var(--color-muted) 78%, white 22%)
+      );
+  }
+
+  .calendar-hero__eyebrow {
+    margin: 0 0 0.5rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-accent) 72%, var(--color-foreground));
+  }
+
+  .calendar-hero h1 {
+    margin: 0;
+    max-width: 14ch;
+    font-family: var(--font-title);
+    font-size: clamp(2rem, 1.7rem + 1vw, 2.85rem);
+    line-height: 1.06;
+    color: var(--color-accent);
+  }
+
+  .calendar-hero__lead {
+    max-width: 48rem;
+    color: color-mix(in srgb, var(--color-foreground) 80%, transparent);
+  }
+
+  :global(html[data-theme="dark"]) .calendar-hero {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, #20242b 90%, transparent),
+      color-mix(in srgb, #16181d 88%, var(--color-muted) 12%)
+    );
+  }
+</style>

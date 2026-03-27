@@ -1,0 +1,78 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Socials from "./Socials.astro";
+import { SOCIALS } from "@/constants";
+
+const currentYear = new Date().getFullYear();
+
+type Props = {
+  noMarginTop?: boolean;
+} & HTMLAttributes<"footer">;
+
+const { noMarginTop = false, class: className, ...attrs } = Astro.props;
+---
+
+<footer
+  class:list={["app-layout", { "mt-auto": !noMarginTop }, className]}
+  {...attrs}
+>
+  <div class="site-footer">
+    <div class="site-footer__copy">
+      <p class="site-footer__title">© {currentYear} 筱妍</p>
+      <p class="site-footer__note">
+        愿这些被写下的段落，替我留住一些会在多年后仍然发光的时刻。
+      </p>
+    </div>
+
+    {
+      SOCIALS.length > 0 && (
+        <div class="site-footer__socials">
+          <Socials />
+        </div>
+      )
+    }
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    display: grid;
+    gap: 1rem;
+    padding: 1.7rem 0 2.25rem;
+    border-top: 2px solid
+      color-mix(in srgb, var(--border) 88%, var(--accent) 12%);
+    position: relative;
+  }
+
+  .site-footer::before {
+    content: "CASE CLOSED?";
+    position: absolute;
+    right: 0;
+    top: -0.95rem;
+    padding: 0.12rem 0.7rem;
+    border: 2px solid var(--border);
+    background: color-mix(in srgb, var(--foreground) 8%, var(--panel));
+    color: var(--foreground);
+    font-size: 0.73rem;
+    letter-spacing: 0.18em;
+  }
+
+  .site-footer__title {
+    font-family: var(--font-title);
+    font-size: 1.3rem;
+    color: var(--accent);
+  }
+
+  .site-footer__note {
+    margin-top: 0.35rem;
+    max-width: 36rem;
+    color: color-mix(in srgb, var(--foreground) 74%, transparent);
+  }
+
+  @media (min-width: 640px) {
+    .site-footer {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+  }
+</style>

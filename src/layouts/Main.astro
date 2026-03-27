@@ -1,0 +1,75 @@
+---
+import LiteraryQuote from "@/components/LiteraryQuote.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import { SITE } from "@/config";
+
+type StringTitle = { pageTitle: string };
+type ArrayTitle = { pageTitle: [string, string]; titleTransition: string };
+
+type Props = (StringTitle | ArrayTitle) & {
+  pageDesc?: string;
+  pageQuote?: string;
+  pageQuoteAuthor?: string;
+  pageQuoteSource?: string;
+};
+
+const { props } = Astro;
+const backUrl = SITE.showBackButton ? Astro.url.pathname : "/";
+---
+
+<Breadcrumb />
+<main data-backUrl={backUrl} id="main-content" class="app-layout pb-8">
+  {
+    props.pageQuote && props.pageQuoteAuthor && (
+      <LiteraryQuote
+        quote={props.pageQuote}
+        author={props.pageQuoteAuthor}
+        source={props.pageQuoteSource}
+        compact
+      />
+    )
+  }
+  {
+    "titleTransition" in props ? (
+      <h1 class="main-heading">
+        {props.pageTitle[0]}
+        <span transition:name={props.titleTransition}>
+          {props.pageTitle[1]}
+        </span>
+      </h1>
+    ) : (
+      <h1 class="main-heading">{props.pageTitle}</h1>
+    )
+  }
+  {props.pageDesc && <p class="main-desc">{props.pageDesc}</p>}
+  <slot />
+</main>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const mainContent = document.querySelector(
+      "#main-content"
+    ) as HTMLElement | null;
+    const backUrl = mainContent?.dataset?.backurl;
+    if (backUrl) {
+      sessionStorage.setItem("backUrl", backUrl);
+    }
+  });
+</script>
+
+<style>
+  .main-heading {
+    font-family: var(--font-title);
+    font-size: clamp(2.5rem, 2rem + 1.8vw, 4rem);
+    line-height: 1.04;
+    color: var(--color-accent);
+  }
+
+  .main-desc {
+    margin: 0.8rem 0 2rem;
+    max-width: 44rem;
+    font-size: 1.08rem;
+    line-height: 1.9;
+    color: color-mix(in srgb, var(--color-foreground) 76%, transparent);
+  }
+</style>

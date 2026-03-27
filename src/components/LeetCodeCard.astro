@@ -1,0 +1,466 @@
+---
+import { fetchLeetCodeProfile, formatLeetCodeNumber } from "@/utils/leetcode";
+
+type Props = {
+  username: string;
+};
+
+const { username } = Astro.props;
+const profile = await fetchLeetCodeProfile(username);
+
+const topLanguage = profile?.languages[0];
+---
+
+{
+  profile && (
+    <section class="leetcode-card">
+      <div class="leetcode-card__glow" />
+
+      <div class="leetcode-card__hero">
+        <div class="leetcode-card__identity">
+          <div class="leetcode-card__avatar-wrap">
+            <img
+              src={profile.avatar}
+              alt={`${profile.displayName}'s LeetCode avatar`}
+              class="leetcode-card__avatar"
+              loading="lazy"
+            />
+          </div>
+
+          <div class="leetcode-card__heading">
+            <p class="leetcode-card__eyebrow">LeetCode / 算法修行</p>
+            <h3>{profile.displayName}</h3>
+            <p class="leetcode-card__meta">
+              @{profile.username}
+              <span>·</span>
+              <span>{profile.country}</span>
+            </p>
+          </div>
+        </div>
+
+        <a
+          href={profile.profileUrl}
+          target="_blank"
+          rel="noreferrer"
+          class="leetcode-card__link"
+        >
+          Visit Profile
+        </a>
+      </div>
+
+      <div class="leetcode-card__overview">
+        <article class="leetcode-card__metric">
+          <span class="leetcode-card__metric-label">Solved</span>
+          <strong>{formatLeetCodeNumber(profile.solved)}</strong>
+          <span class="leetcode-card__metric-note">
+            / {formatLeetCodeNumber(profile.total)} problems
+          </span>
+        </article>
+
+        <article class="leetcode-card__metric">
+          <span class="leetcode-card__metric-label">Coverage</span>
+          <strong>{profile.coveragePercent}%</strong>
+          <span class="leetcode-card__metric-note">global problem set</span>
+        </article>
+
+        <article class="leetcode-card__metric">
+          <span class="leetcode-card__metric-label">Ranking</span>
+          <strong>#{formatLeetCodeNumber(profile.ranking)}</strong>
+          <span class="leetcode-card__metric-note">
+            {topLanguage
+              ? `${topLanguage.name} · ${formatLeetCodeNumber(topLanguage.solved)} solved`
+              : "public profile"}
+          </span>
+        </article>
+      </div>
+
+      <div class="leetcode-card__progress">
+        {profile.stats.map(stat => (
+          <div class="leetcode-card__row">
+            <div class="leetcode-card__row-head">
+              <span>{stat.label}</span>
+              <span>
+                {formatLeetCodeNumber(stat.solved)} /{" "}
+                {formatLeetCodeNumber(stat.total)}
+              </span>
+            </div>
+
+            <div class="leetcode-card__track">
+              <span
+                class:list={[
+                  "leetcode-card__fill",
+                  `leetcode-card__fill--${stat.tone}`,
+                ]}
+                style={`--progress:${Math.max(stat.percent, 1.2)}%`}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="leetcode-card__footer">
+        <div class="leetcode-card__chips">
+          <span class="leetcode-card__chip">School · {profile.school}</span>
+          <span class="leetcode-card__chip">
+            Reputation · {formatLeetCodeNumber(profile.reputation)}
+          </span>
+          {profile.languages.slice(1).map(language => (
+            <span class="leetcode-card__chip">
+              {language.name} · {formatLeetCodeNumber(language.solved)}
+            </span>
+          ))}
+        </div>
+
+        <p class="leetcode-card__timestamp">
+          {profile.source === "live"
+            ? "Official data synced"
+            : "Fallback snapshot"}
+          <span>·</span>
+          <span>{profile.fetchedAt}</span>
+        </p>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .leetcode-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid
+      color-mix(in srgb, var(--color-accent) 12%, var(--color-border));
+    border-radius: 2rem;
+    padding: 1.5rem;
+    background:
+      radial-gradient(
+        circle at top right,
+        color-mix(in srgb, var(--color-accent) 14%, transparent),
+        transparent 38%
+      ),
+      linear-gradient(
+        135deg,
+        color-mix(in srgb, white 92%, var(--color-accent) 8%),
+        color-mix(in srgb, var(--color-muted) 84%, white 16%)
+      );
+    box-shadow:
+      0 20px 55px color-mix(in srgb, var(--color-accent) 12%, transparent),
+      inset 0 1px 0 color-mix(in srgb, white 70%, transparent);
+    isolation: isolate;
+  }
+
+  .leetcode-card__glow {
+    position: absolute;
+    inset: auto -15% -40% auto;
+    width: 18rem;
+    height: 18rem;
+    border-radius: 999px;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-foreground) 12%, transparent),
+      transparent 68%
+    );
+    opacity: 0.9;
+    pointer-events: none;
+    transform: translate3d(0, 0, 0);
+    transition:
+      transform 0.45s ease,
+      opacity 0.45s ease;
+    z-index: -1;
+  }
+
+  .leetcode-card:hover .leetcode-card__glow {
+    opacity: 1;
+    transform: translate3d(-0.5rem, -0.75rem, 0) scale(1.03);
+  }
+
+  .leetcode-card__hero,
+  .leetcode-card__overview,
+  .leetcode-card__footer {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .leetcode-card__hero {
+    align-items: center;
+    margin-bottom: 1.6rem;
+  }
+
+  .leetcode-card__identity {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .leetcode-card__avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+    width: 4.4rem;
+    height: 4.4rem;
+    padding: 0.18rem;
+    border-radius: 1.4rem;
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--color-foreground) 72%, white),
+      color-mix(in srgb, var(--color-foreground) 28%, white)
+    );
+    box-shadow: 0 12px 28px color-mix(in srgb, var(--color-foreground) 12%, transparent);
+  }
+
+  .leetcode-card__avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 1.18rem;
+    object-fit: cover;
+    display: block;
+    border: 2px solid color-mix(in srgb, white 75%, transparent);
+  }
+
+  .leetcode-card__eyebrow {
+    margin: 0 0 0.35rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-accent) 72%, var(--color-foreground));
+    opacity: 0.82;
+  }
+
+  .leetcode-card__heading h3 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.6rem, 1.2rem + 1vw, 2.2rem);
+    line-height: 1.05;
+    color: var(--color-foreground);
+  }
+
+  .leetcode-card__meta,
+  .leetcode-card__timestamp {
+    margin: 0;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+    color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+    font-size: 0.94rem;
+  }
+
+  .leetcode-card__link {
+    justify-self: start;
+    border: 1px solid
+      color-mix(in srgb, var(--color-accent) 16%, var(--color-border));
+    border-radius: 999px;
+    padding: 0.72rem 1rem;
+    font-size: 0.88rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-foreground);
+    background: color-mix(in srgb, white 68%, transparent);
+    transition:
+      transform 0.25s ease,
+      border-color 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .leetcode-card__link:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(
+      in srgb,
+      var(--color-accent) 40%,
+      var(--color-border)
+    );
+    background: color-mix(in srgb, white 82%, transparent);
+  }
+
+  .leetcode-card__overview {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .leetcode-card__metric {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-height: 7rem;
+    padding: 1.05rem;
+    border: 1px solid
+      color-mix(in srgb, var(--color-accent) 10%, var(--color-border));
+    border-radius: 1.35rem;
+    background: color-mix(in srgb, white 62%, transparent);
+    backdrop-filter: blur(14px);
+  }
+
+  .leetcode-card__metric-label {
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-accent) 78%, var(--color-foreground));
+  }
+
+  .leetcode-card__metric strong {
+    font-family: var(--font-heading);
+    font-size: clamp(1.45rem, 1.2rem + 0.8vw, 2rem);
+    line-height: 1.05;
+    color: var(--color-foreground);
+  }
+
+  .leetcode-card__metric-note {
+    margin-top: auto;
+    font-size: 0.92rem;
+    color: color-mix(in srgb, var(--color-foreground) 68%, transparent);
+  }
+
+  .leetcode-card__progress {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .leetcode-card__row {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .leetcode-card__row-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: baseline;
+    font-size: 0.95rem;
+  }
+
+  .leetcode-card__row-head span:first-child {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+  }
+
+  .leetcode-card__track {
+    position: relative;
+    overflow: hidden;
+    height: 0.7rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-border) 76%, white 24%);
+  }
+
+  .leetcode-card__fill {
+    display: block;
+    height: 100%;
+    width: var(--progress);
+    min-width: 0.7rem;
+    border-radius: inherit;
+    animation: leetcode-load 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: left;
+  }
+
+  .leetcode-card__fill--easy {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-foreground) 36%, white),
+      color-mix(in srgb, var(--color-foreground) 56%, white)
+    );
+  }
+
+  .leetcode-card__fill--medium {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-foreground) 56%, white),
+      color-mix(in srgb, var(--color-foreground) 74%, white)
+    );
+  }
+
+  .leetcode-card__fill--hard {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-foreground) 76%, white),
+      var(--color-foreground)
+    );
+  }
+
+  .leetcode-card__footer {
+    align-items: end;
+  }
+
+  .leetcode-card__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .leetcode-card__chip {
+    border-radius: 999px;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.88rem;
+    color: color-mix(in srgb, var(--color-foreground) 82%, transparent);
+    background: color-mix(in srgb, white 62%, transparent);
+    border: 1px solid
+      color-mix(in srgb, var(--color-accent) 8%, var(--color-border));
+  }
+
+  @keyframes leetcode-load {
+    from {
+      transform: scaleX(0);
+      opacity: 0.4;
+    }
+
+    to {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .leetcode-card {
+      padding: 1.85rem;
+    }
+
+    .leetcode-card__hero {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .leetcode-card__footer {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .leetcode-card {
+      border-radius: 1.6rem;
+      padding: 1.2rem;
+    }
+
+    .leetcode-card__overview {
+      grid-template-columns: 1fr;
+    }
+
+    .leetcode-card__metric {
+      min-height: auto;
+    }
+  }
+
+  :global(html[data-theme="dark"]) .leetcode-card {
+    background:
+      radial-gradient(
+        circle at top right,
+        color-mix(in srgb, var(--color-foreground) 10%, transparent),
+        transparent 34%
+      ),
+      linear-gradient(
+        135deg,
+        color-mix(in srgb, #20242b 86%, var(--color-accent) 14%),
+        color-mix(in srgb, #17191d 82%, var(--color-muted) 18%)
+      );
+    box-shadow:
+      0 22px 55px color-mix(in srgb, black 32%, transparent),
+      inset 0 1px 0 color-mix(in srgb, white 8%, transparent);
+  }
+
+  :global(html[data-theme="dark"]) .leetcode-card__metric,
+  :global(html[data-theme="dark"]) .leetcode-card__chip,
+  :global(html[data-theme="dark"]) .leetcode-card__link {
+    background: color-mix(in srgb, #20242b 82%, transparent);
+  }
+
+  :global(html[data-theme="dark"]) .leetcode-card__track {
+    background: color-mix(in srgb, var(--color-border) 82%, black 18%);
+  }
+</style>

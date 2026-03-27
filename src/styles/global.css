@@ -1,0 +1,221 @@
+@import "tailwindcss";
+@import "./typography.css";
+
+@font-face {
+  font-family: "Jingzhi Ming";
+  src: url("/fonts/JingZhiMing.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Fan Wun Ming";
+  src: url("/fonts/FanWunMing-R.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Fan Wun Ming";
+  src: url("/fonts/FanWunMing-SB.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Source Han Serif SC";
+  src: url("/fonts/SourceHanSerifSC-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+html[data-theme="light"] {
+  --background: #f2f2ef;
+  --foreground: #121212;
+  --accent: #1a1a1a;
+  --accent-strong: #000000;
+  --secondary: #5f5f5a;
+  --highlight: #d7d7d0;
+  --muted: #e6e6e1;
+  --panel: #fafaf7;
+  --border: #171717;
+}
+
+html[data-theme="dark"] {
+  --background: #090909;
+  --foreground: #f0f0eb;
+  --accent: #ffffff;
+  --accent-strong: #ffffff;
+  --secondary: #9a9a94;
+  --highlight: #232323;
+  --muted: #151515;
+  --panel: #111111;
+  --border: #f0f0eb;
+}
+
+@theme inline {
+  --font-app: "Source Han Serif SC", "Songti SC", "STSong", serif;
+  --font-heading:
+    "Fan Wun Ming", "Source Han Serif SC", "Songti SC", "STSong", serif;
+  --font-title:
+    "Fan Wun Ming", "Source Han Serif SC", "Songti SC", "STSong", serif;
+  --font-code:
+    "Aptos Mono", "SFMono-Regular", "Cascadia Code", Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-accent/75;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent)
+      transparent;
+  }
+
+  html {
+    @apply overflow-y-scroll scroll-smooth;
+  }
+
+  body {
+    @apply flex min-h-svh flex-col bg-background font-app text-[1.08rem] leading-[1.96] text-foreground selection:bg-accent/22 selection:text-foreground sm:text-[1.15rem];
+    background-image:
+      radial-gradient(
+        circle at 12% 8%,
+        color-mix(in srgb, var(--foreground) 7%, transparent),
+        transparent 18rem
+      ),
+      radial-gradient(
+        circle at 88% 12%,
+        color-mix(in srgb, var(--foreground) 5%, transparent),
+        transparent 20rem
+      ),
+      linear-gradient(
+        115deg,
+        transparent 0 60%,
+        color-mix(in srgb, var(--foreground) 4%, transparent) 60% 64%,
+        transparent 64% 100%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--background) 88%, white 12%),
+        color-mix(in srgb, var(--background) 96%, black 4%)
+      );
+    background-attachment: fixed;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.52;
+    background-image:
+      radial-gradient(
+        circle,
+        color-mix(in srgb, var(--foreground) 9%, transparent) 0 1px,
+        transparent 1px 100%
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        transparent 0 18px,
+        color-mix(in srgb, var(--foreground) 5%, transparent) 18px 19px
+      );
+    background-size:
+      15px 15px,
+      auto;
+    mask-image: radial-gradient(circle at center, black 28%, transparent 88%);
+    z-index: -1;
+  }
+
+  a,
+  button {
+    @apply outline-offset-1 outline-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 26%, transparent);
+  }
+
+  hr {
+    border: none;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in srgb, var(--border) 80%, var(--accent) 20%),
+      transparent
+    );
+    position: relative;
+    margin: 1.75rem 0;
+  }
+
+  hr::after {
+    content: "案";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--background);
+    padding: 0 0.75rem;
+    color: var(--accent);
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--accent) 56%, transparent);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@utility max-w-app {
+  @apply max-w-6xl;
+}
+
+@utility app-layout {
+  @apply mx-auto w-full max-w-app px-5 sm:px-8;
+}
+
+.active-nav {
+  @apply underline decoration-accent decoration-2 underline-offset-8;
+}
+
+:target {
+  scroll-margin-block: 1rem;
+}

@@ -1,0 +1,520 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import LiteraryQuote from "@/components/LiteraryQuote.astro";
+import { LITERARY_QUOTES } from "@/constants/literaryQuotes";
+import { formatContentDate, normalizeContentDate } from "@/utils/contentDate";
+import { SITE } from "@/config";
+
+const allItems = await getCollection("library", ({ data }) => !data.draft);
+const sortedItems = allItems.sort(
+  (a, b) =>
+    normalizeContentDate(b.data.pubDatetime).getTime() -
+    normalizeContentDate(a.data.pubDatetime).getTime()
+);
+const topRatedItem = [...sortedItems].sort(
+  (a, b) =>
+    b.data.rating - a.data.rating ||
+    normalizeContentDate(b.data.pubDatetime).getTime() -
+      normalizeContentDate(a.data.pubDatetime).getTime()
+)[0];
+const latestItem = sortedItems[0];
+const averageRating = sortedItems.length
+  ? (
+      sortedItems.reduce((sum, item) => sum + item.data.rating, 0) /
+      sortedItems.length
+    ).toFixed(1)
+  : "0.0";
+
+const categoryLabels: Record<string, string> = {
+  book: "书",
+  movie: "影",
+  music: "音",
+  anime: "动画",
+  tv: "剧",
+};
+
+const tagMap = new Map<string, number>();
+for (const item of sortedItems) {
+  for (const tag of item.data.tags) {
+    tagMap.set(tag, (tagMap.get(tag) ?? 0) + 1);
+  }
+}
+
+const tags = [...tagMap.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-CN"))
+  .map(([tag, count]) => ({ tag, count }));
+
+function renderStars(rating: number): string {
+  return "★".repeat(rating) + "☆".repeat(5 - rating);
+}
+---
+
+<Layout title={`书/影/音 | ${SITE.title}`}>
+  <Header />
+  <Breadcrumb />
+  <main id="main-content" class="library-page app-layout">
+    <section class="library-hero">
+      <p class="library-hero__eyebrow">Media Index / 书影音索引</p>
+      <LiteraryQuote
+        quote={LITERARY_QUOTES.tokarczuk.quote}
+        author={LITERARY_QUOTES.tokarczuk.author}
+        source={LITERARY_QUOTES.tokarczuk.source}
+      />
+      <h1>把书、电影、音乐和动画，整理成一张更适合回看的文本索引。</h1>
+      <p class="library-hero__lead">
+        我不想让它变成封面墙，所以这里更像一页带 tag 的个人目录：先看标题、短评、情绪和线索，再决定要不要重新回到那部作品里。
+      </p>
+    </section>
+
+    <section class="library-strip">
+      <article>
+        <span>总条目</span>
+        <strong>{sortedItems.length}</strong>
+      </article>
+      <article>
+        <span>平均评分</span>
+        <strong>{averageRating}</strong>
+      </article>
+      <article>
+        <span>最近入档</span>
+        <strong>{latestItem?.data.title ?? "暂缺"}</strong>
+      </article>
+    </section>
+
+    <section class="library-highlights">
+      {
+        latestItem && (
+          <article class="library-highlight">
+            <span>最新入档</span>
+            <h2>{latestItem.data.title}</h2>
+            <p>{latestItem.data.shortReview}</p>
+          </article>
+        )
+      }
+      {
+        topRatedItem && (
+          <article class="library-highlight library-highlight--accent">
+            <span>高分条目</span>
+            <h2>{topRatedItem.data.title}</h2>
+            <p>
+              {renderStars(topRatedItem.data.rating)} ·{" "}
+              {topRatedItem.data.shortReview}
+            </p>
+          </article>
+        )
+      }
+    </section>
+
+    {
+      tags.length > 0 && (
+        <section class="library-tag-cloud">
+          <div class="library-section-head">
+            <p class="library-section-head__eyebrow">Tags / 线索索引</p>
+            <h2>按 tag 看</h2>
+          </div>
+          <div class="library-tags" id="library-filters">
+            <button class="filter-btn active" data-filter="all">全部</button>
+            {tags.map(({ tag, count }) => (
+              <button class="filter-btn" data-filter={tag}>
+                {tag}
+                <span>{count}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <div class="library-toolbar">
+      <div class="library-sorts" id="library-sorts">
+        <button class="sort-btn active" data-sort="latest">最近</button>
+        <button class="sort-btn" data-sort="rating">评分</button>
+        <button class="sort-btn" data-sort="title">标题</button>
+      </div>
+    </div>
+
+    <div class="library-list" id="library-grid">
+      {
+        sortedItems.map(item => (
+          <article
+            class="library-entry"
+            data-category={item.data.category}
+            data-tags={item.data.tags.join("|")}
+            data-rating={item.data.rating}
+            data-date={normalizeContentDate(item.data.pubDatetime).getTime()}
+            data-title={item.data.title}
+          >
+            <div class="library-entry__head">
+              <div>
+                <p class="library-entry__type">{categoryLabels[item.data.category]}</p>
+                <h2>{item.data.title}</h2>
+              </div>
+              <span class="library-entry__rating">{renderStars(item.data.rating)}</span>
+            </div>
+
+            <div class="library-entry__meta">
+              {item.data.author && <span>{item.data.author}</span>}
+              <time datetime={normalizeContentDate(item.data.pubDatetime).toISOString()}>
+                {formatContentDate(item.data.pubDatetime)}
+              </time>
+            </div>
+
+            <p class="library-entry__review">{item.data.shortReview}</p>
+
+            {
+              item.data.tags.length > 0 && (
+                <div class="library-entry__tags">
+                  {item.data.tags.map(tag => (
+                    <span class="library-tag">{tag}</span>
+                  ))}
+                </div>
+              )
+            }
+          </article>
+        ))
+      }
+    </div>
+
+    {
+      sortedItems.length === 0 && (
+        <p class="library-empty">这里还没有公开的收藏条目。</p>
+      )
+    }
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .library-page {
+    display: grid;
+    gap: 1.3rem;
+    padding-bottom: 3rem;
+  }
+
+  .library-hero,
+  .library-strip article,
+  .library-highlight,
+  .library-tag-cloud,
+  .library-entry {
+    border: 2px solid color-mix(in srgb, var(--border) 88%, var(--accent) 12%);
+    border-radius: 1.35rem;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--panel) 92%, white 8%),
+      color-mix(in srgb, var(--muted) 90%, black 10%)
+    );
+    box-shadow:
+      0 12px 28px color-mix(in srgb, var(--accent) 8%, transparent),
+      8px 8px 0 color-mix(in srgb, var(--border) 76%, transparent);
+  }
+
+  .library-hero {
+    padding: 1.35rem;
+  }
+
+  .library-hero__eyebrow,
+  .library-section-head__eyebrow,
+  .library-strip span,
+  .library-highlight span,
+  .library-entry__type {
+    margin: 0 0 0.45rem;
+    font-size: 0.76rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--secondary) 74%, var(--foreground));
+  }
+
+  .library-hero h1,
+  .library-section-head h2,
+  .library-highlight h2,
+  .library-entry h2 {
+    margin: 0;
+    font-family: var(--font-title);
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  .library-hero h1 {
+    max-width: 14ch;
+    font-size: clamp(2.15rem, 1.75rem + 1.25vw, 3.25rem);
+    line-height: 1.04;
+  }
+
+  .library-hero__lead {
+    max-width: 48rem;
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    color: color-mix(in srgb, var(--foreground) 80%, transparent);
+  }
+
+  .library-strip,
+  .library-highlights {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .library-strip article,
+  .library-highlight,
+  .library-tag-cloud {
+    padding: 1rem 1.05rem;
+  }
+
+  .library-strip strong,
+  .library-highlight h2 {
+    display: block;
+    margin-top: 0.2rem;
+  }
+
+  .library-strip strong {
+    font-family: var(--font-title);
+    font-weight: 400;
+    font-size: clamp(1.28rem, 1.1rem + 0.45vw, 1.7rem);
+    color: var(--accent);
+  }
+
+  .library-highlight h2 {
+    font-size: clamp(1.3rem, 1.15rem + 0.42vw, 1.65rem);
+    line-height: 1.1;
+  }
+
+  .library-highlight p {
+    margin-top: 0.45rem;
+    color: color-mix(in srgb, var(--foreground) 84%, transparent);
+  }
+
+  .library-highlight--accent {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--foreground) 7%, var(--panel)),
+      color-mix(in srgb, var(--foreground) 11%, var(--muted))
+    );
+  }
+
+  .library-section-head {
+    display: grid;
+    gap: 0.22rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .library-section-head h2 {
+    font-size: clamp(1.35rem, 1.15rem + 0.5vw, 1.8rem);
+    line-height: 1.08;
+  }
+
+  .library-tags,
+  .library-sorts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .library-toolbar {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .filter-btn,
+  .sort-btn,
+  .library-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--border) 84%, var(--accent) 16%);
+    background: color-mix(in srgb, var(--panel) 84%, transparent);
+    color: color-mix(in srgb, var(--foreground) 78%, transparent);
+    font-size: 0.92rem;
+  }
+
+  .filter-btn span {
+    color: color-mix(in srgb, var(--foreground) 52%, transparent);
+  }
+
+  .filter-btn:hover,
+  .filter-btn.active,
+  .sort-btn:hover,
+  .sort-btn.active {
+    border-color: var(--border);
+    background: color-mix(in srgb, var(--foreground) 9%, var(--panel));
+    color: var(--accent);
+  }
+
+  .library-list {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .library-entry {
+    padding: 1.1rem 1.15rem;
+    transition:
+      transform 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+
+  .library-entry:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 8px 8px 0 color-mix(in srgb, var(--border) 88%, transparent);
+  }
+
+  .library-entry__head {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .library-entry h2 {
+    font-size: clamp(1.28rem, 1.14rem + 0.42vw, 1.65rem);
+    line-height: 1.08;
+  }
+
+  .library-entry__rating {
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+    font-family: var(--font-title);
+    font-weight: 400;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .library-entry__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.8rem;
+    margin-top: 0.55rem;
+    font-size: 0.92rem;
+    color: color-mix(in srgb, var(--foreground) 62%, transparent);
+  }
+
+  .library-entry__review {
+    margin-top: 0.75rem;
+    color: color-mix(in srgb, var(--foreground) 84%, transparent);
+  }
+
+  .library-entry__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+
+  .library-tag {
+    min-height: auto;
+    padding: 0.28rem 0.7rem;
+    font-size: 0.86rem;
+  }
+
+  .library-empty {
+    text-align: center;
+    color: color-mix(in srgb, var(--color-foreground) 58%, transparent);
+  }
+
+  @media (min-width: 720px) {
+    .library-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .library-highlights {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  :global(html[data-theme="dark"]) .library-hero,
+  :global(html[data-theme="dark"]) .library-strip article,
+  :global(html[data-theme="dark"]) .library-highlight,
+  :global(html[data-theme="dark"]) .library-tag-cloud,
+  :global(html[data-theme="dark"]) .library-entry,
+  :global(html[data-theme="dark"]) .filter-btn,
+  :global(html[data-theme="dark"]) .sort-btn,
+  :global(html[data-theme="dark"]) .library-tag {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--panel) 92%, white 8%),
+      color-mix(in srgb, var(--muted) 94%, black 6%)
+    );
+  }
+</style>
+
+<script>
+  function setupFilters() {
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const sortBtns = document.querySelectorAll(".sort-btn");
+    const cards = document.querySelectorAll(".library-entry");
+    const grid = document.querySelector("#library-grid");
+
+    function applyFilter(filter: string | null) {
+      cards.forEach(card => {
+        const tags = card.getAttribute("data-tags")?.split("|") ?? [];
+        (card as HTMLElement).style.display =
+          filter === "all" || tags.includes(filter ?? "") ? "" : "none";
+      });
+    }
+
+    function applySort(sort: string | null) {
+      if (!grid || !sort) return;
+
+      const sorted = [...cards].sort((a, b) => {
+        if (sort === "rating") {
+          return (
+            Number(b.getAttribute("data-rating")) -
+            Number(a.getAttribute("data-rating"))
+          );
+        }
+
+        if (sort === "title") {
+          return (a.getAttribute("data-title") || "").localeCompare(
+            b.getAttribute("data-title") || "",
+            "zh-CN"
+          );
+        }
+
+        return (
+          Number(b.getAttribute("data-date")) -
+          Number(a.getAttribute("data-date"))
+        );
+      });
+
+      sorted.forEach(card => grid.appendChild(card));
+    }
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const filter = btn.getAttribute("data-filter");
+
+        filterBtns.forEach(button => button.classList.remove("active"));
+        btn.classList.add("active");
+        applyFilter(filter);
+      });
+    });
+
+    sortBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sort = btn.getAttribute("data-sort");
+
+        sortBtns.forEach(button => button.classList.remove("active"));
+        btn.classList.add("active");
+        applySort(sort);
+      });
+    });
+
+    const activeFilter =
+      document.querySelector(".filter-btn.active")?.getAttribute("data-filter") ??
+      "all";
+    const activeSort =
+      document.querySelector(".sort-btn.active")?.getAttribute("data-sort") ??
+      "latest";
+
+    applyFilter(activeFilter);
+    applySort(activeSort);
+  }
+
+  setupFilters();
+  document.addEventListener("astro:after-swap", setupFilters);
+</script>

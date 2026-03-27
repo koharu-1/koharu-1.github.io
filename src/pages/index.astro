@@ -1,0 +1,445 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import LinkButton from "@/components/LinkButton.astro";
+import Card from "@/components/Card.astro";
+import LiteraryQuote from "@/components/LiteraryQuote.astro";
+import { LITERARY_QUOTES } from "@/constants/literaryQuotes";
+import getSortedPosts from "@/utils/getSortedPosts";
+import { getPath } from "@/utils/getPath";
+import { normalizeContentDate } from "@/utils/contentDate";
+import IconRss from "@/assets/icons/IconRss.svg";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import { SITE } from "@/config";
+
+const posts = await getCollection("blog");
+const journals = await getCollection("journal", ({ data }) => !data.draft);
+const libraryItems = await getCollection("library", ({ data }) => !data.draft);
+
+const sortedPosts = getSortedPosts(posts);
+const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
+const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
+const sortedJournals = [...journals].sort(
+  (a, b) =>
+    normalizeContentDate(b.data.pubDatetime).getTime() -
+    normalizeContentDate(a.data.pubDatetime).getTime()
+);
+const sortedLibraryItems = [...libraryItems].sort(
+  (a, b) =>
+    normalizeContentDate(b.data.pubDatetime).getTime() -
+    normalizeContentDate(a.data.pubDatetime).getTime()
+);
+
+const caseFiles = [
+  sortedPosts[0] && {
+    label: "最新笔记",
+    title: sortedPosts[0].data.title,
+    href: getPath(sortedPosts[0].id, sortedPosts[0].filePath),
+    note: sortedPosts[0].data.description,
+  },
+  sortedJournals[0] && {
+    label: "最近手帐",
+    title: sortedJournals[0].data.mood
+      ? `手帐 ${sortedJournals[0].data.mood}`
+      : "最近手帐",
+    href: "/journal",
+    note: "翻看最近留下来的日常证词、阅读余韵和那些未完成的念头。",
+  },
+  sortedLibraryItems[0] && {
+    label: "新入卷宗",
+    title: sortedLibraryItems[0].data.title,
+    href: "/library",
+    note: sortedLibraryItems[0].data.shortReview,
+  },
+].filter(Boolean);
+
+const spotlightStats = [
+  {
+    label: "公开笔记",
+    value: sortedPosts.length,
+    note: "持续整理学习路径，也把真正想回看的问题慢慢写清楚。",
+  },
+  {
+    label: "手帐片段",
+    value: journals.length,
+    note: "把日常里细小却发光的东西留下来，而不是让它们散掉。",
+  },
+  {
+    label: "书/影/音",
+    value: libraryItems.length,
+    note: "读过、看过、听过，也想在多年后重新回来翻看。",
+  },
+];
+---
+
+<Layout>
+  <Header />
+  <main id="main-content" data-layout="index" class="home-page app-layout">
+    <section class="home-hero">
+      <div class="home-hero__copy">
+        <p class="home-hero__eyebrow">Case File 001 / 数字书桌</p>
+        <LiteraryQuote
+          quote={LITERARY_QUOTES.vargasLlosa.quote}
+          author={LITERARY_QUOTES.vargasLlosa.author}
+          source={LITERARY_QUOTES.vargasLlosa.source}
+        />
+        <h1>把读与写、迟疑与热爱，都收进一份会继续生长的私人卷宗。</h1>
+        <p class="home-hero__lead">
+          这里不是简历，也不是展示墙。我想把学习的路径、阅读留下的回声，以及那些还没有答案的问题，都放在这里慢慢变长。
+        </p>
+
+        <div class="home-hero__actions">
+          <LinkButton href="/about" class="home-button home-button--solid">
+            进入关于页
+            <IconArrowRight class="inline-block rtl:-rotate-180" />
+          </LinkButton>
+          <LinkButton href="/journal" class="home-button">
+            看看最近的手帐
+          </LinkButton>
+          <a
+            target="_blank"
+            href="/rss.xml"
+            class="home-button home-button--icon"
+            aria-label="rss feed"
+            title="RSS Feed"
+          >
+            <IconRss
+              width={20}
+              height={20}
+              class="stroke-accent stroke-3 rtl:-rotate-90"
+            />
+            <span>RSS</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="home-hero__aside">
+        {
+          spotlightStats.map(stat => (
+            <article class="home-stat">
+              <p class="home-stat__label">{stat.label}</p>
+              <strong>{stat.value}</strong>
+              <p>{stat.note}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    {
+      caseFiles.length > 0 && (
+        <section class="home-dossier">
+          <div class="home-section__head">
+            <div>
+              <p class="home-section__eyebrow">卷宗速览</p>
+              <h2>今天可以从这里开始翻</h2>
+            </div>
+            <p>
+              把笔记、手帐和书/影/音的最新入口并排摆出来，回看时不用再一层层点进去找。
+            </p>
+          </div>
+
+          <div class="home-dossier__grid">
+            {caseFiles.map(
+              item =>
+                item && (
+                  <a href={item.href} class="home-dossier__card">
+                    <span>{item.label}</span>
+                    <strong>{item.title}</strong>
+                    <p>{item.note}</p>
+                  </a>
+                )
+            )}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      featuredPosts.length > 0 && (
+        <section class="home-section">
+          <div class="home-section__head">
+            <div>
+              <p class="home-section__eyebrow">精选笔记</p>
+              <h2>推荐阅读</h2>
+            </div>
+            <p>先把几篇更值得慢慢读的内容放在前面，而不是机械地只按时间堆叠。</p>
+          </div>
+          <ul>
+            {featuredPosts.map(data => (
+              <Card variant="h3" {...data} />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      recentPosts.length > 0 && (
+        <section class="home-section">
+          <div class="home-section__head">
+            <div>
+              <p class="home-section__eyebrow">近期整理</p>
+              <h2>最近更新</h2>
+            </div>
+            <p>按时间回看最近的学习路径、阅读笔记和那些刚被写下来的段落。</p>
+          </div>
+          <ul>
+            {recentPosts.map(
+              (data, index) =>
+                index < SITE.postPerIndex && <Card variant="h3" {...data} />
+            )}
+          </ul>
+        </section>
+      )
+    }
+
+    <div class="home-more">
+      <LinkButton href="/posts/" class="home-button home-button--solid">
+        查看全部笔记
+        <IconArrowRight class="inline-block rtl:-rotate-180" />
+      </LinkButton>
+    </div>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const indexLayout = (document.querySelector("#main-content") as HTMLElement)
+      ?.dataset?.layout;
+    if (indexLayout) {
+      sessionStorage.setItem("backUrl", "/");
+    }
+  });
+</script>
+
+<style>
+  .home-page {
+    display: grid;
+    gap: 2rem;
+    padding-top: 1.25rem;
+    padding-bottom: 3rem;
+  }
+
+  .home-hero,
+  .home-section,
+  .home-dossier {
+    position: relative;
+    overflow: hidden;
+    border: 2px solid color-mix(in srgb, var(--border) 88%, var(--accent) 12%);
+    border-radius: 1.5rem;
+    background:
+      radial-gradient(
+        circle at top right,
+        color-mix(in srgb, var(--secondary) 14%, transparent),
+        transparent 34%
+      ),
+      linear-gradient(
+        120deg,
+        transparent 0 74%,
+        color-mix(in srgb, var(--accent) 10%, transparent) 74% 78%,
+        transparent 78% 100%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--panel) 92%, white 8%),
+        color-mix(in srgb, var(--muted) 90%, black 10%)
+      );
+    box-shadow:
+      0 18px 42px color-mix(in srgb, var(--accent) 12%, transparent),
+      10px 10px 0 color-mix(in srgb, var(--border) 84%, transparent);
+  }
+
+  .home-hero {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.4rem, 1rem + 1.6vw, 2.6rem);
+  }
+
+  .home-hero__eyebrow,
+  .home-section__eyebrow,
+  .home-stat__label {
+    margin: 0 0 0.65rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--secondary) 74%, var(--foreground));
+  }
+
+  .home-hero h1,
+  .home-section h2 {
+    margin: 0;
+    font-family: var(--font-title);
+    color: var(--accent);
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .home-hero h1 {
+    max-width: 11ch;
+    font-size: clamp(2.55rem, 2rem + 1.8vw, 4rem);
+    text-shadow: 0.05em 0.05em 0
+      color-mix(in srgb, var(--secondary) 28%, transparent);
+  }
+
+  .home-hero__lead,
+  .home-section__head p,
+  .home-stat p {
+    color: color-mix(in srgb, var(--foreground) 82%, transparent);
+  }
+
+  .home-hero__lead {
+    max-width: 42rem;
+    margin-top: 1rem;
+    font-size: clamp(1rem, 0.96rem + 0.22vw, 1.1rem);
+  }
+
+  .home-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .home-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.9rem;
+    padding: 0.7rem 1.1rem;
+    border-radius: 0.9rem;
+    border: 2px solid color-mix(in srgb, var(--border) 88%, var(--accent) 12%);
+    background: color-mix(in srgb, var(--panel) 84%, transparent);
+  }
+
+  .home-button--solid {
+    background: color-mix(in srgb, var(--highlight) 56%, var(--panel));
+  }
+
+  .home-button--icon {
+    min-width: 6rem;
+    justify-content: center;
+  }
+
+  .home-hero__aside {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .home-stat {
+    padding: 1rem 1.05rem;
+    border-radius: 1rem;
+    border: 2px solid color-mix(in srgb, var(--border) 88%, var(--accent) 12%);
+    background: color-mix(in srgb, var(--panel) 84%, transparent);
+  }
+
+  .home-stat strong {
+    font-family: var(--font-title);
+    font-size: clamp(1.85rem, 1.45rem + 0.9vw, 2.6rem);
+    color: var(--accent);
+  }
+
+  .home-stat p {
+    margin-top: 0.45rem;
+  }
+
+  .home-section {
+    padding: 1.4rem;
+  }
+
+  .home-dossier {
+    padding: 1.4rem;
+  }
+
+  .home-section__head {
+    display: grid;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .home-section h2 {
+    font-size: clamp(1.55rem, 1.3rem + 0.72vw, 2.15rem);
+  }
+
+  .home-more {
+    display: flex;
+    justify-content: center;
+  }
+
+  .home-dossier__grid {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .home-dossier__card {
+    display: grid;
+    gap: 0.45rem;
+    padding: 1rem 1.05rem;
+    border-radius: 1rem;
+    border: 2px solid color-mix(in srgb, var(--border) 88%, var(--accent) 12%);
+    background: color-mix(in srgb, var(--panel) 84%, transparent);
+    text-decoration: none;
+    transition:
+      transform 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+
+  .home-dossier__card:hover {
+    transform: translate(-4px, -4px);
+    box-shadow: 8px 8px 0 color-mix(in srgb, var(--border) 90%, transparent);
+  }
+
+  .home-dossier__card span {
+    font-size: 0.82rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--secondary) 74%, var(--foreground));
+  }
+
+  .home-dossier__card strong {
+    font-family: var(--font-title);
+    font-size: clamp(1.18rem, 1.08rem + 0.28vw, 1.42rem);
+    line-height: 1.08;
+    color: var(--accent);
+  }
+
+  .home-dossier__card p {
+    color: color-mix(in srgb, var(--foreground) 84%, transparent);
+  }
+
+  @media (min-width: 960px) {
+    .home-hero {
+      grid-template-columns: minmax(0, 1.4fr) minmax(20rem, 0.8fr);
+      align-items: stretch;
+    }
+
+    .home-section {
+      padding: 1.65rem;
+    }
+
+    .home-section__head {
+      grid-template-columns: minmax(0, 1fr) minmax(16rem, 25rem);
+      align-items: end;
+    }
+
+    .home-dossier__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  :global(html[data-theme="dark"]) .home-hero,
+  :global(html[data-theme="dark"]) .home-section,
+  :global(html[data-theme="dark"]) .home-dossier,
+  :global(html[data-theme="dark"]) .home-stat,
+  :global(html[data-theme="dark"]) .home-button,
+  :global(html[data-theme="dark"]) .home-dossier__card {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--panel) 92%, white 8%),
+      color-mix(in srgb, var(--muted) 94%, black 6%)
+    );
+  }
+</style>

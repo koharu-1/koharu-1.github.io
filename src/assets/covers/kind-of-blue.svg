@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">
+  <rect width="300" height="450" fill="#1B2838"/>
+  <rect x="40" y="80" width="220" height="220" rx="110" fill="none" stroke="#4A7A8C" stroke-width="2" opacity="0.3"/>
+  <circle cx="150" cy="190" r="5" fill="#D9B657" opacity="0.6"/>
+  <text x="150" y="350" text-anchor="middle" font-family="Georgia,serif" font-size="20" fill="#F1E9DA" opacity="0.8">Kind of Blue</text>
+  <text x="150" y="380" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#D9B657" opacity="0.5">Miles Davis</text>
+</svg>

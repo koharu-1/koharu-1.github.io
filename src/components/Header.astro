@@ -1,0 +1,361 @@
+---
+import IconX from "@/assets/icons/IconX.svg";
+import IconMoon from "@/assets/icons/IconMoon.svg";
+import IconSearch from "@/assets/icons/IconSearch.svg";
+import IconArchive from "@/assets/icons/IconArchive.svg";
+import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
+import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
+import LinkButton from "./LinkButton.astro";
+import { SITE } from "@/config";
+
+const { pathname } = Astro.url;
+
+const currentPath =
+  pathname.endsWith("/") && pathname !== "/" ? pathname.slice(0, -1) : pathname;
+
+const isActive = (path: string) => {
+  const currentPathArray = currentPath.split("/").filter(Boolean);
+  const pathArray = path.split("/").filter(Boolean);
+
+  return currentPath === path || currentPathArray[0] === pathArray[0];
+};
+
+const navItems = [
+  { href: "/posts", label: "笔记" },
+  { href: "/journal", label: "手帐" },
+  { href: "/library", label: "书/影/音" },
+  { href: "/calendar", label: "日历" },
+  { href: "/about", label: "关于" },
+];
+---
+
+<a
+  id="skip-to-content"
+  href="#main-content"
+  class="absolute start-16 -top-full z-50 bg-background px-3 py-2 text-accent backdrop-blur-lg transition-all focus:top-4"
+>
+  跳到正文
+</a>
+
+<header class="site-header app-layout">
+  <div class="site-header__panel">
+    <a href="/" class="site-brand" aria-label={SITE.title}>
+      <img
+        src="/favicon.svg"
+        alt=""
+        width="68"
+        height="68"
+        class="site-brand__mark"
+      />
+      <span class="site-brand__copy">
+        <span class="site-brand__eyebrow">Case Archive / 个人卷宗</span>
+        <span class="site-brand__title">{SITE.title}</span>
+        <span class="site-brand__note"
+          >把读过的、写下的与尚未说完的话，放在同一张适合慢慢翻阅的纸上书桌。</span
+        >
+      </span>
+    </a>
+
+    <nav id="nav-menu" class="site-nav">
+      <button
+        id="menu-btn"
+        class="site-nav__toggle focus-outline self-end p-2 sm:hidden"
+        aria-label="打开菜单"
+        aria-expanded="false"
+        aria-controls="menu-items"
+      >
+        <IconX id="close-icon" class="hidden" />
+        <IconMenuDeep id="menu-icon" />
+      </button>
+
+      <ul
+        id="menu-items"
+        class:list={[
+          "site-nav__list hidden sm:flex",
+          { "site-nav__list--open": false },
+        ]}
+      >
+        {
+          navItems.map(item => (
+            <li>
+              <a
+                href={item.href}
+                class:list={[
+                  "site-nav__link",
+                  { "site-nav__link--active": isActive(item.href) },
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+
+        {
+          SITE.showArchives && (
+            <li>
+              <LinkButton
+                href="/archives"
+                class:list={[
+                  "site-nav__icon-link",
+                  { "site-nav__icon-link--active": isActive("/archives") },
+                ]}
+                title="归档"
+                aria-label="归档"
+              >
+                <IconArchive />
+                <span class="sm:sr-only">归档</span>
+              </LinkButton>
+            </li>
+          )
+        }
+
+        <li>
+          <LinkButton
+            href="/search"
+            class:list={[
+              "site-nav__icon-link",
+              { "site-nav__icon-link--active": isActive("/search") },
+            ]}
+            title="搜索"
+            aria-label="搜索"
+          >
+            <IconSearch />
+            <span class="sr-only">搜索</span>
+          </LinkButton>
+        </li>
+
+        {
+          SITE.lightAndDarkMode && (
+            <li>
+              <button
+                id="theme-btn"
+                class="site-nav__icon-link focus-outline relative"
+                title="切换明暗模式"
+                aria-label="auto"
+                aria-live="polite"
+              >
+                <IconMoon class="absolute top-[50%] left-[50%] -translate-[50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+                <IconSunHigh class="absolute top-[50%] left-[50%] -translate-[50%] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+              </button>
+            </li>
+          )
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  function toggleNav() {
+    const menuBtn = document.querySelector("#menu-btn");
+    const menuItems = document.querySelector("#menu-items");
+    const menuIcon = document.querySelector("#menu-icon");
+    const closeIcon = document.querySelector("#close-icon");
+
+    if (!menuBtn || !menuItems || !menuIcon || !closeIcon) return;
+
+    menuBtn.addEventListener("click", () => {
+      const openMenu = menuBtn.getAttribute("aria-expanded") === "true";
+
+      menuBtn.setAttribute("aria-expanded", openMenu ? "false" : "true");
+      menuBtn.setAttribute("aria-label", openMenu ? "打开菜单" : "关闭菜单");
+
+      menuItems.classList.toggle("hidden");
+      menuIcon.classList.toggle("hidden");
+      closeIcon.classList.toggle("hidden");
+    });
+  }
+
+  toggleNav();
+  document.addEventListener("astro:after-swap", toggleNav);
+</script>
+
+<style>
+  .site-header {
+    padding-top: 1.15rem;
+  }
+
+  .site-header__panel {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem 0 1.4rem;
+    border-bottom: 2px solid
+      color-mix(in srgb, var(--color-border) 88%, var(--color-accent) 12%);
+    position: relative;
+  }
+
+  .site-header__panel::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -2px;
+    height: 8px;
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--foreground) 16%, transparent) 0 10px,
+      color-mix(in srgb, var(--foreground) 4%, transparent) 10px 20px
+    );
+    clip-path: polygon(0 100%, 100% 100%, 100% 35%, 0 0);
+    opacity: 0.9;
+  }
+
+  .site-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    justify-self: start;
+    text-decoration: none;
+  }
+
+  .site-brand__mark {
+    width: 4rem;
+    height: 4rem;
+    flex-shrink: 0;
+    border-radius: 1rem;
+    border: 2px solid var(--border);
+    background: color-mix(in srgb, var(--panel) 86%, transparent);
+    box-shadow:
+      0 8px 18px color-mix(in srgb, var(--accent) 18%, transparent),
+      0 0 0 4px color-mix(in srgb, var(--panel) 70%, transparent);
+  }
+
+  .site-brand__copy {
+    display: grid;
+    gap: 0.12rem;
+  }
+
+  .site-brand__eyebrow {
+    font-size: 0.74rem;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--secondary) 68%, var(--foreground));
+  }
+
+  .site-brand__title {
+    font-family: var(--font-title);
+    font-size: clamp(2rem, 1.7rem + 0.95vw, 2.9rem);
+    line-height: 0.98;
+    color: var(--accent);
+    text-shadow: 0.05em 0.05em 0
+      color-mix(in srgb, var(--secondary) 28%, transparent);
+  }
+
+  .site-brand__note {
+    color: color-mix(in srgb, var(--foreground) 74%, transparent);
+    font-size: 0.92rem;
+  }
+
+  .site-nav {
+    display: grid;
+    justify-items: end;
+  }
+
+  .site-nav__list {
+    gap: 0.65rem;
+  }
+
+  .site-nav__link,
+  .site-nav__icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    border-radius: 0.9rem;
+    border: 2px solid color-mix(in srgb, var(--border) 85%, var(--accent) 15%);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--panel) 92%, white 8%),
+      color-mix(in srgb, var(--muted) 88%, black 12%)
+    );
+    color: color-mix(in srgb, var(--foreground) 82%, transparent);
+    transition:
+      transform 0.22s ease,
+      border-color 0.22s ease,
+      background-color 0.22s ease,
+      color 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+
+  .site-nav__link {
+    padding: 0.58rem 1rem;
+    font-size: 1.02rem;
+    font-family: var(--font-app);
+  }
+
+  .site-nav__icon-link {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.7rem;
+  }
+
+  .site-nav__link:hover,
+  .site-nav__icon-link:hover,
+  .site-nav__link--active,
+  .site-nav__icon-link--active {
+    transform: translate(-2px, -2px);
+    border-color: var(--border);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--foreground) 8%, var(--panel)),
+      color-mix(in srgb, var(--foreground) 12%, var(--muted))
+    );
+    color: var(--accent);
+    box-shadow: 6px 6px 0 color-mix(in srgb, var(--border) 88%, transparent);
+  }
+
+  .site-nav__toggle {
+    margin-bottom: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .site-header__panel {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+
+    .site-nav__list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .site-nav {
+      width: 100%;
+    }
+
+    .site-nav__list {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .site-nav__link,
+    .site-nav__icon-link {
+      width: 100%;
+    }
+  }
+
+  :global(html[data-theme="dark"]) .site-nav__link,
+  :global(html[data-theme="dark"]) .site-nav__icon-link {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--panel) 92%, white 8%),
+      color-mix(in srgb, var(--muted) 92%, black 8%)
+    );
+  }
+
+  @media (max-width: 639px) {
+    .site-brand {
+      align-items: flex-start;
+    }
+
+    .site-brand__mark {
+      width: 3.2rem;
+      height: 3.2rem;
+    }
+  }
+</style>

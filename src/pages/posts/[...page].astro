@@ -1,0 +1,40 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import Main from "@/layouts/Main.astro";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Card from "@/components/Card.astro";
+import Pagination from "@/components/Pagination.astro";
+import { LITERARY_QUOTES } from "@/constants/literaryQuotes";
+import getSortedPosts from "@/utils/getSortedPosts";
+import postFilter from "@/utils/postFilter";
+import { SITE } from "@/config";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = (await getCollection("blog")).filter(postFilter);
+  return paginate(getSortedPosts(posts), { pageSize: SITE.postPerPage });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+
+<Layout title={`笔记 | ${SITE.title}`}>
+  <Header />
+  <Main
+    pageTitle="笔记"
+    pageDesc="把学过的东西写成稍微站得住的文字，也把还在生长的问题留在这里。"
+    pageQuote={LITERARY_QUOTES.vargasLlosa.quote}
+    pageQuoteAuthor={LITERARY_QUOTES.vargasLlosa.author}
+    pageQuoteSource={LITERARY_QUOTES.vargasLlosa.source}
+  >
+    <ul>
+      {page.data.map(data => <Card {...data} />)}
+    </ul>
+  </Main>
+
+  <Pagination {page} />
+
+  <Footer noMarginTop={page.lastPage > 1} />
+</Layout>

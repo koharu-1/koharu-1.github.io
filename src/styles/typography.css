@@ -1,0 +1,152 @@
+@plugin "@tailwindcss/typography";
+
+@layer base {
+  .app-prose {
+    @apply prose max-w-none;
+  }
+
+  .app-prose h1,
+  .app-prose h2,
+  .app-prose h3,
+  .app-prose h4,
+  .app-prose th {
+    @apply font-heading tracking-wide text-foreground;
+    font-weight: 400;
+  }
+
+  .app-prose h1 {
+    @apply mt-12 mb-5 text-[clamp(2.9rem,2.2rem+2vw,4.4rem)] leading-[1.02] text-accent;
+    text-shadow: 0.04em 0.04em 0
+      color-mix(in srgb, var(--secondary) 34%, transparent);
+  }
+
+  .app-prose h2 {
+    @apply mt-12 mb-4 text-[clamp(2.15rem,1.7rem+1.1vw,3rem)] leading-[1.08] text-accent/95;
+  }
+
+  .app-prose h3 {
+    @apply mt-8 mb-3 text-[clamp(1.62rem,1.35rem+0.65vw,2rem)] leading-[1.12];
+  }
+
+  .app-prose h4 {
+    @apply mt-6 mb-3 text-[1.18rem] leading-[1.35] font-medium;
+  }
+
+  .app-prose p,
+  .app-prose strong,
+  .app-prose ol,
+  .app-prose ul,
+  .app-prose figcaption,
+  .app-prose table,
+  .app-prose code {
+    @apply text-foreground;
+  }
+
+  .app-prose p {
+    @apply my-5 text-[1.06em];
+  }
+
+  .app-prose a {
+    @apply wrap-break-word text-accent decoration-dashed underline-offset-4 hover:text-accent/80 focus-visible:no-underline;
+  }
+
+  .app-prose ul {
+    @apply my-5 space-y-2 overflow-x-clip;
+  }
+
+  .app-prose ol {
+    @apply my-5 space-y-2;
+  }
+
+  .app-prose li {
+    @apply marker:text-accent;
+  }
+
+  .app-prose hr {
+    @apply border-none;
+  }
+
+  .app-prose img {
+    @apply mx-auto rounded-sm;
+    border: 1px solid var(--color-border);
+  }
+
+  .app-prose figcaption {
+    @apply opacity-75;
+  }
+
+  .app-prose table th,
+  .app-prose table td {
+    @apply p-2;
+    border: 1px solid var(--color-border);
+  }
+
+  .app-prose table th {
+    @apply py-1.5 font-heading tracking-wide text-accent;
+  }
+
+  .app-prose table code {
+    @apply break-all sm:break-normal;
+  }
+
+  .app-prose code {
+    @apply rounded bg-muted/75 p-1 font-code wrap-break-word text-foreground before:content-none after:content-none;
+    border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  .app-prose .astro-code code {
+    @apply flex-[1_0_100%] bg-inherit p-0;
+  }
+
+  .app-prose blockquote {
+    @apply wrap-break-word opacity-90;
+    border-inline-start: 4px solid var(--accent);
+    background: color-mix(in srgb, var(--panel) 84%, transparent);
+    padding: 0.45rem 1rem;
+  }
+
+  .app-prose details {
+    @apply inline-block cursor-pointer text-foreground select-none [&_p]:hidden [&_ul]:my-0!;
+  }
+
+  .app-prose summary {
+    @apply focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent focus-visible:outline-dashed;
+  }
+
+  .app-prose pre {
+    @apply font-code focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-dashed;
+  }
+
+  .astro-code {
+    @apply flex rounded-sm font-code outline-border;
+    border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--border));
+    background: color-mix(in srgb, var(--muted) 94%, black 6%) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, white 10%, transparent);
+  }
+
+  html[data-theme="light"] .astro-code {
+    @apply text-(--shiki-light) [&_span]:text-(--shiki-light);
+  }
+
+  html[data-theme="dark"] .astro-code {
+    @apply text-(--shiki-dark) [&_span]:text-(--shiki-dark);
+  }
+
+  .astro-code .line.diff.add {
+    @apply relative inline-block w-full bg-green-400/20 before:absolute before:-left-3 before:text-green-500 before:content-['+'];
+  }
+
+  .astro-code .line.diff.remove {
+    @apply relative inline-block w-full bg-red-500/20 before:absolute before:-left-3 before:text-red-500 before:content-['-'];
+  }
+
+  .astro-code .line.highlighted {
+    @apply inline-block w-full;
+    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  }
+
+  .astro-code .highlighted-word {
+    @apply rounded-sm px-0.5 py-px;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
+  }
+}

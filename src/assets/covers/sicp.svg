@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">
+  <rect width="300" height="450" fill="#1A3326"/>
+  <rect x="15" y="15" width="270" height="420" rx="4" fill="none" stroke="#D9B657" stroke-width="1.5" opacity="0.5"/>
+  <text x="150" y="180" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#D9B657" opacity="0.8">Structure &amp;</text>
+  <text x="150" y="210" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#D9B657" opacity="0.8">Interpretation of</text>
+  <text x="150" y="240" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#D9B657" opacity="0.8">Computer Programs</text>
+  <text x="150" y="290" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#F1E9DA" opacity="0.5">Abelson &amp; Sussman</text>
+</svg>
